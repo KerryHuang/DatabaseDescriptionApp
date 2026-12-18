@@ -43,9 +43,9 @@ public interface IConnectionManager
     void DeleteProfile(Guid profileId);
 
     /// <summary>
-    /// 測試連線
+    /// 測試連線；連線失敗時不擲例外，改由結果帶回錯誤訊息。取消時擲 OperationCanceledException 等例外
     /// </summary>
-    Task<bool> TestConnectionAsync(ConnectionProfile profile, CancellationToken ct = default);
+    Task<ConnectionTestResult> TestConnectionAsync(ConnectionProfile profile, CancellationToken ct = default);
 
     /// <summary>
     /// 建立連線字串

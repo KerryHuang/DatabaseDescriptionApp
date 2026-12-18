@@ -71,10 +71,10 @@ public static class ConnectionTools
         if (profile == null)
             return "目前沒有選擇任何連線設定。請先使用 switch-connection 選擇連線。";
 
-        var success = await connectionManager.TestConnectionAsync(profile);
-        return success
+        var result = await connectionManager.TestConnectionAsync(profile);
+        return result.Success
             ? $"連線成功：{profile.Name}（{profile.Server}/{profile.Database}）"
-            : $"連線失敗：{profile.Name}（{profile.Server}/{profile.Database}）";
+            : $"連線失敗：{profile.Name}（{profile.Server}/{profile.Database}）：{result.ErrorMessage}";
     }
 
     /// <summary>

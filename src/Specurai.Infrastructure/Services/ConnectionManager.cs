@@ -171,19 +171,35 @@ public class ConnectionManager : IConnectionManager
         }
     }
 
-    public async Task<bool> TestConnectionAsync(ConnectionProfile profile, CancellationToken ct = default)
+    public async Task<ConnectionTestResult> TestConnectionAsync(ConnectionProfile profile, CancellationToken ct = default)
     {
         try
         {
             var connectionString = BuildConnectionString(profile);
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync(ct);
-            return true;
+            return ConnectionTestResult.Succeeded();
         }
-        catch
+        // 以 token 判斷是否為取消：SqlClient 中途取消時不一定擲 OperationCanceledException
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            return false;
+            return ConnectionTestResult.Failed(DescribeException(ex));
         }
+    }
+
+    /// <summary>
+    /// 串接例外與內層例外訊息：TLS 握手失敗的真正原因常只在內層例外。
+    /// </summary>
+    private static string DescribeException(Exception ex)
+    {
+        var messages = new List<string>();
+        for (var current = ex; current != null; current = current.InnerException)
+        {
+            if (!messages.Contains(current.Message))
+                messages.Add(current.Message);
+        }
+
+        return string.Join(" → ", messages);
     }
 
     public string BuildConnectionString(ConnectionProfile profile)

@@ -222,7 +222,7 @@ public class ConnectionSetupViewModelTests
         // Arrange
         _connectionManager.GetAllProfiles().Returns(new List<ConnectionProfile>());
         _connectionManager.TestConnectionAsync(Arg.Any<ConnectionProfile>(), Arg.Any<CancellationToken>())
-            .Returns(true);
+            .Returns(ConnectionTestResult.Succeeded());
 
         var vm = new ConnectionSetupViewModel(_connectionManager);
         vm.Name = "測試";
@@ -243,7 +243,7 @@ public class ConnectionSetupViewModelTests
         // Arrange
         _connectionManager.GetAllProfiles().Returns(new List<ConnectionProfile>());
         _connectionManager.TestConnectionAsync(Arg.Any<ConnectionProfile>(), Arg.Any<CancellationToken>())
-            .Returns(false);
+            .Returns(ConnectionTestResult.Failed("pre-login handshake 失敗"));
 
         var vm = new ConnectionSetupViewModel(_connectionManager);
         vm.Name = "測試";
@@ -255,6 +255,7 @@ public class ConnectionSetupViewModelTests
 
         // Assert
         vm.TestResult.Should().Contain("失敗");
+        vm.TestResult.Should().Contain("pre-login handshake");
     }
 
     #endregion

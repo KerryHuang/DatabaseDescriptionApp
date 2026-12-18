@@ -370,7 +370,8 @@ public static class ConnCommand
                 CliOutput.Info($"正在測試連線 {profile.Server}/{profile.Database}...");
             }
 
-            var success = await cm.TestConnectionAsync(profile);
+            var result = await cm.TestConnectionAsync(profile);
+            var success = result.Success;
 
             if (CliOutput.JsonMode)
             {
@@ -379,7 +380,8 @@ public static class ConnCommand
                     profile.Name,
                     profile.Server,
                     profile.Database,
-                    Connected = success
+                    Connected = success,
+                    result.ErrorMessage
                 });
             }
             else
@@ -387,7 +389,7 @@ public static class ConnCommand
                 if (success)
                     CliOutput.SuccessMessage($"連線成功：{profile.Server}/{profile.Database}");
                 else
-                    CliOutput.Error($"連線失敗：{profile.Server}/{profile.Database}");
+                    CliOutput.Error($"連線失敗：{profile.Server}/{profile.Database}：{result.ErrorMessage}");
             }
 
             if (!success) Environment.ExitCode = 1;

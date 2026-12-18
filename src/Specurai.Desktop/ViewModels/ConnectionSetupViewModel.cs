@@ -193,9 +193,9 @@ public partial class ConnectionSetupViewModel : ViewModelBase
             TestResult = "測試連線中...";
 
             var profile = CreateProfileFromForm();
-            var success = await _connectionManager.TestConnectionAsync(profile);
+            var result = await _connectionManager.TestConnectionAsync(profile);
 
-            TestResult = success ? "連線成功!" : "連線失敗";
+            TestResult = result.Success ? "連線成功!" : $"連線失敗：{result.ErrorMessage}";
         }
         catch (Exception ex)
         {

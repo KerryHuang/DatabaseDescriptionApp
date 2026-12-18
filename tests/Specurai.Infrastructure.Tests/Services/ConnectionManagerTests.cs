@@ -568,4 +568,38 @@ public class ConnectionManagerTests : IDisposable
             File.Delete(configPath);
         }
     }
+
+    [Fact]
+    public async Task TestConnectionAsync_連不上_應回傳失敗與錯誤訊息()
+    {
+        var manager = new ConnectionManager(_configPath);
+        // 連到本機未開啟的埠，連線會被拒絕而快速失敗
+        var profile = new ConnectionProfile
+        {
+            Name = "不存在",
+            Server = "tcp:127.0.0.1,1",
+            Database = "master",
+            AuthType = AuthenticationType.SqlServerAuthentication,
+            Username = "u",
+            Password = "p"
+        };
+
+        var result = await manager.TestConnectionAsync(profile);
+
+        result.Success.Should().BeFalse();
+        result.ErrorMessage.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task TestConnectionAsync_已取消_應擲出取消例外而非回傳失敗()
+    {
+        var manager = new ConnectionManager(_configPath);
+        var profile = CreateProfile("測試連線", "master");
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        var act = () => manager.TestConnectionAsync(profile, cts.Token);
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
 }
